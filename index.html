@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="用 POSCAR 和逐原子磁矩识别二维共线自旋层群，检查磁性分类及其对称性依据。">
+    <meta name="theme-color" content="#17213d">
+    <meta name="cslg-matching" content="local">
+    <title>二维共线自旋层群判定</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="page-width header-content">
+        <a class="site-name" href="#top" aria-label="返回网页顶部">
+          <span class="site-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span>cSLG 判定工具</span>
+        </a>
+        <a class="header-link" href="#method">判据与适用范围</a>
+      </div>
+    </header>
+
+    <main id="top" class="page-width">
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-content">
+          <p class="hero-context">二维磁性 · 共线自旋对称性</p>
+          <h1 id="page-title">共线自旋层群判定</h1>
+          <p class="hero-description">提供 POSCAR 与逐原子磁矩，识别自旋层群、磁性分类和判据所用的对称操作。</p>
+        </div>
+        <div class="lattice-visual" aria-hidden="true">
+          <div class="lattice-grid">
+            <span class="spin-up">↑</span><span class="spin-down">↓</span><span class="spin-up">↑</span>
+            <span class="spin-down">↓</span><span class="spin-up">↑</span><span class="spin-down">↓</span>
+            <span class="spin-up">↑</span><span class="spin-down">↓</span><span class="spin-up">↑</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="workspace">
+        <section class="panel input-panel" aria-labelledby="input-title">
+          <div class="panel-header">
+            <div>
+              <h2 id="input-title">结构与磁矩</h2>
+              <p>默认采用 a、b 面内周期与 c 方向真空层。</p>
+            </div>
+            <button type="button" class="button button-secondary" id="sample-button">载入示例</button>
+          </div>
+
+          <form id="analysis-form">
+            <div class="field">
+              <div class="field-heading">
+                <label for="poscar-text">POSCAR</label>
+                <span id="atom-count" class="subtle" aria-live="polite"></span>
+              </div>
+              <div class="file-row">
+                <label class="file-picker button button-secondary" for="poscar-file">
+                  <span class="file-icon" aria-hidden="true"></span>选择文件
+                  <input type="file" id="poscar-file" aria-label="选择 POSCAR 文件">
+                </label>
+                <span id="file-name" class="subtle">也可直接粘贴文本</span>
+              </div>
+              <textarea id="poscar-text" aria-describedby="poscar-help" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="在此粘贴 POSCAR 或 CONTCAR 内容" rows="8" required></textarea>
+              <p class="field-hint" id="poscar-help">支持 Direct、Cartesian 与 Selective dynamics。</p>
+              <label for="legacy-elements" class="legacy-label">VASP 4 元素顺序<span class="subtle">（可选）</span></label>
+              <input type="text" id="legacy-elements" class="legacy-input" placeholder="例如 Mn O" spellcheck="false" autocomplete="off">
+            </div>
+
+            <div class="field moment-field">
+              <label for="moments">逐原子共线磁矩 <span class="unit">μ<sub>B</sub></span></label>
+              <textarea id="moments" aria-describedby="moments-help" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="例如 3.0 -3.0 4*0" rows="2" required></textarea>
+              <p class="field-hint" id="moments-help">按 POSCAR 原子顺序填写带符号标量，支持 VASP 的 MAGMOM 重复写法。</p>
+            </div>
+
+            <details class="advanced">
+              <summary>容差设置</summary>
+              <div class="tolerance-grid">
+                <div>
+                  <label for="position-tolerance">位置公差 <span class="unit">Å</span></label>
+                  <input id="position-tolerance" type="number" value="0.01" min="0.000001" step="any" required>
+                </div>
+                <div>
+                  <label for="moment-tolerance">磁矩匹配公差 <span class="unit">μ<sub>B</sub></span></label>
+                  <input id="moment-tolerance" type="number" value="0.05" min="0" step="any" required>
+                </div>
+                <div>
+                  <label for="zero-threshold">零磁矩阈值 <span class="unit">μ<sub>B</sub></span></label>
+                  <input id="zero-threshold" type="number" value="0.01" min="0" step="any" required>
+                </div>
+                <div>
+                  <label for="net-tolerance">净磁矩公差 <span class="unit">μ<sub>B</sub></span></label>
+                  <input id="net-tolerance" type="number" value="0.05" min="0" step="any" required>
+                </div>
+              </div>
+            </details>
+
+            <div class="form-actions">
+              <button type="submit" class="button button-primary" id="analyze-button">判定自旋层群</button>
+              <button type="button" class="button button-quiet" id="reset-button">清空</button>
+            </div>
+            <p class="feedback error" id="analysis-error" role="alert" hidden></p>
+            <p class="feedback subtle" id="analysis-status" role="status"></p>
+            <p class="field-hint" id="matching-privacy" hidden>群名匹配会发送计算出的对称操作、晶格和位置容差。POSCAR 原文和逐原子磁矩始终留在浏览器中。</p>
+          </form>
+        </section>
+
+        <section class="panel result-panel" aria-labelledby="result-title">
+          <div class="panel-header">
+            <div>
+              <h2 id="result-title">分析结果</h2>
+              <p>适用于无 SOC 近似下的二维共线磁序。</p>
+            </div>
+          </div>
+
+          <div class="result-placeholder" id="empty-result">
+            <div class="result-symbol" aria-hidden="true"><span>±</span></div>
+            <h3>等待输入</h3>
+            <p>输入结构和磁矩后，这里会显示 cSLG、磁性分类及判定依据。</p>
+          </div>
+
+          <div id="analysis-result" hidden>
+            <div class="group-card">
+              <p class="result-label">共线自旋层群</p>
+              <h3 id="result-group"></h3>
+              <p id="result-parent"></p>
+            </div>
+            <div class="result-facts">
+              <div class="result-fact"><span>磁性分类</span><strong id="result-category"></strong></div>
+              <div class="result-fact"><span>净磁矩</span><strong id="result-net"></strong></div>
+              <div class="result-fact"><span>操作数</span><strong id="result-count"></strong></div>
+            </div>
+            <p id="result-detail" class="result-detail"></p>
+            <div class="result-extra" id="result-transport"></div>
+            <div class="result-extra" id="result-field"></div>
+            <section class="evidence" aria-labelledby="evidence-title">
+              <h3 id="evidence-title">判定依据</h3>
+              <ul id="result-evidence"></ul>
+            </section>
+            <details class="operation-panel">
+              <summary>查看全部对称操作</summary>
+              <div class="operation-content" id="result-operations"></div>
+            </details>
+            <button type="button" class="button button-secondary download-button" id="download-json">下载结果 JSON</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel method-panel" id="method" aria-labelledby="method-title">
+        <h2 id="method-title">判据与适用范围</h2>
+        <p>自旋翻转操作按 <span class="math">Tτ</span>、<span class="math">PT</span>、<span class="math">C<sub>2z</sub></span> 或 <span class="math">M<sub>z</sub></span> 的顺序判定，分别对应平移反铁磁、反演反铁磁和二维 IV 型磁体。存在自旋翻转且无这些操作时，属于交错磁体。没有自旋翻转操作时，按磁矩符号和净磁矩区分铁磁与亚铁磁。</p>
+        <p>结果对应输入的磁序。对称性允许的劈裂和输运仍需计算或实验验证。</p>
+      </section>
+
+      <footer class="site-footer"><span>POSCAR 和磁矩仅在当前浏览器中处理。</span></footer>
+    </main>
+  </body>
+</html>
