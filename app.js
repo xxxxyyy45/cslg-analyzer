@@ -9,7 +9,10 @@ const legacy = byId("legacy-elements");
 const status = byId("analysis-status");
 const errorBox = byId("analysis-error");
 const submit = byId("analyze-button");
-const serverMatching = document.querySelector('meta[name="cslg-matching"]')?.content === "server";
+const externalEndpoint = document.querySelector('meta[name="cslg-match-endpoint"]')?.content;
+const matchEndpoint = externalEndpoint || "./api/match";
+const serverMatching = document.querySelector('meta[name="cslg-matching"]')?.content === "server" &&
+  (!externalEndpoint || location.origin === "https://xxxxyyy45.github.io");
 byId("matching-privacy").hidden = !serverMatching;
 let result = null;
 let formRevision = 0;
@@ -93,12 +96,15 @@ async function matchOnServer(analysis, positionTolerance) {
   if (!serverMatching || !analysis.isClosed) return null;
   const operations = analysis.operations.map(({ chi, W, t }) => ({ chi, W, t }));
   try {
-    const response = await fetch(new URL("./api/match", document.baseURI), {
+    const response = await fetch(new URL(matchEndpoint, document.baseURI), {
       method: "POST",
+      credentials: externalEndpoint ? "omit" : "same-origin",
+      referrerPolicy: "no-referrer",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ operations, lattice: analysis.lattice, tolerance: 2 * positionTolerance }),
       signal: AbortSignal.timeout(8000),
     });
+    if (response.status === 429) return { status: "rate-limited" };
     if (!response.ok) return { status: "unavailable" };
     const match = await response.json();
     if (match.status === "ambiguous" || match.status === "unmatched") return { status: match.status };
@@ -155,6 +161,7 @@ function display(analysis, match, structure, options) {
   if (isClosed && !allZero) notes.push("完整 cSLG 还包含共线自旋的通用自旋子群。");
   if (!serverMatching && isClosed) notes.push("此版本提供输入结构的操作集，标准群名与表内编号需由服务端匹配。");
   if (match?.status === "unavailable") notes.push("暂时无法连接群名匹配服务。以下对称操作和物理分类来自浏览器计算。");
+  if (match?.status === "rate-limited") notes.push("群名查询频率已达上限，请稍后重试。对称操作和磁性分类仍可查看。");
   if (match?.status === "ambiguous") notes.push("当前容差下有多个匹配群，请调整容差以确定群名和编号。");
   if (match?.status === "unmatched") notes.push("在当前容差和晶胞变换搜索范围内未找到一致的群代表。");
   evidence(notes);
