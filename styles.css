@@ -235,7 +235,7 @@ textarea {
 #moments { margin-top: .45rem; }
 .legacy-input { max-width: 16rem; margin-top: .3rem; font-size: .86rem; }
 
-.advanced, .operation-panel {
+.advanced, .operation-panel, .tensor-panel {
   border: 1px solid var(--line);
   border-radius: .55rem;
   background: #f8fafd;
@@ -292,6 +292,31 @@ summary:hover { color: var(--accent); }
 .result-detail { margin-top: .75rem; color: var(--muted); font-size: .91rem; }
 .result-extra { margin-top: .7rem; padding: .68rem .78rem; border-radius: .55rem; background: #eff8f6; border: 1px solid #d4e9e3; font-size: .88rem; }
 .result-extra { white-space: pre-line; }
+.tensor-panel { margin-top: .7rem; }
+.tensor-content { padding: 0 .75rem .75rem; }
+.tensor-frame, .tensor-notation, .tensor-note { color: var(--muted); font-size: .84rem; }
+.tensor-frame { margin-bottom: .25rem; }
+.tensor-models { display: grid; gap: .55rem; margin-block: .65rem; }
+.tensor-model { min-width: 0; padding: .65rem .7rem; border: 1px solid var(--line); border-radius: .55rem; background: var(--surface); }
+.tensor-model h3 { font-size: .9rem; }
+.tensor-matrix-line { display: flex; align-items: center; gap: .45rem; margin-block: .55rem; font: .88rem var(--mono); }
+.tensor-matrix-line > span { flex: 0 0 auto; padding-top: .9rem; white-space: nowrap; }
+.tensor-matrix { width: 100%; max-width: 24rem; min-width: 0; table-layout: fixed; border-spacing: 0; }
+.tensor-axis-col { width: 1.35rem; }
+.tensor-matrix th, .tensor-matrix td { padding: .18rem .35rem; text-align: center; }
+.tensor-matrix th { color: var(--muted); font-size: .78rem; font-weight: 500; }
+.tensor-matrix tbody td { overflow-wrap: anywhere; }
+.tensor-matrix tbody td:first-of-type { border-inline-start: 1px solid var(--accent-dark); }
+.tensor-matrix tbody td:last-of-type { border-inline-end: 1px solid var(--accent-dark); }
+.tensor-matrix tbody tr:first-child td:first-of-type { border-top-left-radius: .25rem; }
+.tensor-matrix tbody tr:first-child td:last-of-type { border-top-right-radius: .25rem; }
+.tensor-matrix tbody tr:last-child td:first-of-type { border-bottom-left-radius: .25rem; }
+.tensor-matrix tbody tr:last-child td:last-of-type { border-bottom-right-radius: .25rem; }
+.tensor-projections { margin: .58rem 0 0; padding-top: .45rem; border-top: 1px solid var(--line); font-size: .84rem; }
+.tensor-projections > div { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .55rem; align-items: baseline; }
+.tensor-projections > div + div { margin-top: .26rem; }
+.tensor-projections dt { font-weight: 650; }
+.tensor-projections dd { margin: 0; font-family: var(--mono); overflow-wrap: anywhere; }
 .evidence { margin-top: .85rem; }
 .evidence ul { margin-block: .35rem .78rem; padding-left: 1.22rem; color: var(--muted); font-size: .88rem; }
 .evidence li { margin-bottom: .28rem; overflow-wrap: anywhere; }

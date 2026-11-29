@@ -10,7 +10,7 @@
 
 磁性分类采用共线、无 SOC 模型。POSCAR 原文和逐原子磁矩均在浏览器中处理。在线匹配只发送已识别的对称操作、晶格和匹配容差，服务端从私有群表返回单个匹配结果。接口限制查询频率。本地静态版直接显示输入结构的带符号操作集。磁矩全部落在零阈值内时，网页按普通层群分析。
 
-SSE 和 SNE 主结果采用非相对论对称线性自旋输运张量，适用于速度乘积形式的带内输运模型。补充结果采用一般面内张量，仅施加带符号空间操作的协变约束。两项结果均表示在给定模型下的对称性许可，响应的大小和实际非零方向需要材料计算或实验验证。
+结果按一般面内自旋热电导张量给出完整的 2×2 矩阵，以及沿温度梯度的 SSE(θ) 和横向 SNE(θ)。一般模型施加带符号空间操作的协变约束。补充结果额外施加 αxy = αyx，适用于速度乘积形式的非相对论对称带内输运模型。网页注明测量坐标，JSON 同时导出张量形式和坐标单位矢量。符号参数的数值需由输运计算或实验确定。
 
 ## 本地运行
 
@@ -22,4 +22,4 @@ py -m http.server 8000 --bind 127.0.0.1
 
 ## GitHub Pages
 
-发布静态版时，GitHub 仓库只需包含 `.nojekyll`、`index.html`、`app.js`、`styles.css`、`symmetry.js` 和 `README.md`。私有群表由服务端部署保管。在仓库的 **Settings → Pages** 中选择 **Deploy from a branch**，发布源选 `main` 和 `/(root)`。[GitHub Pages 发布文档](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+发布静态版时，GitHub 仓库只需包含 `.nojekyll`、`index.html`、`app.js`、`styles.css`、`symmetry.js`、`tensor-format.js` 和 `README.md`。私有群表由服务端部署保管。在仓库的 **Settings → Pages** 中选择 **Deploy from a branch**，发布源选 `main` 和 `/(root)`。[GitHub Pages 发布文档](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)

@@ -8,8 +8,8 @@
     <meta name="cslg-matching" content="server">
     <meta name="cslg-match-endpoint" content="https://cslg-layer-analyzer.red-comet-7579.chatgpt.site/api/match">
     <title>二维共线自旋层群判定</title>
-    <link rel="stylesheet" href="./styles.css">
-    <script type="module" src="./app.js?v=match-2"></script>
+    <link rel="stylesheet" href="./styles.css?v=tensor-1">
+    <script type="module" src="./app.js?v=tensor-1"></script>
   </head>
   <body>
     <header class="site-header">
@@ -132,6 +132,53 @@
             </div>
             <p id="result-detail" class="result-detail"></p>
             <div class="result-extra" id="result-transport"></div>
+            <details class="tensor-panel" id="tensor-panel" open hidden>
+              <summary>SSE / SNE 面内自旋热电导张量</summary>
+              <div class="tensor-content">
+                <p class="tensor-frame" id="tensor-frame"></p>
+                <p class="tensor-notation">
+                  <span class="math">jᵢˢ = −αᵢⱼ ∂ⱼT</span>，行与列依次为 x、y。θ 从 +x 朝 +y 测量，
+                  <span class="math">n = (cos θ, sin θ)</span>，
+                  <span class="math">t = (−sin θ, cos θ)</span>。
+                </p>
+                <div class="tensor-models">
+                  <section class="tensor-model" aria-labelledby="tensor-general-title">
+                    <h3 id="tensor-general-title">一般协变模型</h3>
+                    <div class="tensor-matrix-line">
+                      <span aria-hidden="true">α =</span>
+                      <table class="tensor-matrix" aria-label="一般协变模型的面内张量 α">
+                        <colgroup><col class="tensor-axis-col"><col><col></colgroup>
+                        <thead><tr><td></td><th scope="col">x</th><th scope="col">y</th></tr></thead>
+                        <tbody id="tensor-general"></tbody>
+                      </table>
+                    </div>
+                    <dl class="tensor-projections">
+                      <div><dt>SSE(θ)</dt><dd id="tensor-general-sse"></dd></div>
+                      <div><dt>SNE(θ)</dt><dd id="tensor-general-sne"></dd></div>
+                    </dl>
+                  </section>
+                  <section class="tensor-model" aria-labelledby="tensor-symmetric-title">
+                    <h3 id="tensor-symmetric-title">对称输运模型（补充）</h3>
+                    <p class="tensor-note">另加 α<sub>xy</sub> = α<sub>yx</sub>。</p>
+                    <div class="tensor-matrix-line">
+                      <span aria-hidden="true">α =</span>
+                      <table class="tensor-matrix" aria-label="对称输运模型的面内张量 α">
+                        <colgroup><col class="tensor-axis-col"><col><col></colgroup>
+                        <thead><tr><td></td><th scope="col">x</th><th scope="col">y</th></tr></thead>
+                        <tbody id="tensor-symmetric"></tbody>
+                      </table>
+                    </div>
+                    <dl class="tensor-projections">
+                      <div><dt>SSE(θ)</dt><dd id="tensor-symmetric-sse"></dd></div>
+                      <div><dt>SNE(θ)</dt><dd id="tensor-symmetric-sne"></dd></div>
+                    </dl>
+                  </section>
+                </div>
+                <p class="tensor-note">
+                  参数在各模型中分别独立。SSE = nᵀαn，SNE = tᵀαn。张量系数需由输运计算或实验确定。
+                </p>
+              </div>
+            </details>
             <div class="result-extra" id="result-field"></div>
             <section class="evidence" aria-labelledby="evidence-title">
               <h3 id="evidence-title">判定依据</h3>

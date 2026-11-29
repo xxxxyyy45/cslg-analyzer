@@ -1,4 +1,5 @@
 import { analyzeSymmetry, operationName, parseMoments, parsePoscar } from "./symmetry.js";
+import { formatSseSne, formatTensor } from "./tensor-format.js";
 
 const byId = (id) => document.getElementById(id);
 const form = byId("analysis-form");
@@ -128,6 +129,50 @@ function evidence(texts) {
   byId("result-evidence").replaceChildren(...nodes);
 }
 
+function renderTensorModel(id, basis) {
+  const matrix = formatTensor(basis);
+  const projections = formatSseSne(basis);
+  const rows = matrix.map((entries, i) => {
+    const row = document.createElement("tr");
+    const header = document.createElement("th");
+    header.scope = "row";
+    header.textContent = i === 0 ? "x" : "y";
+    row.append(header);
+    for (const entry of entries) {
+      const cell = document.createElement("td");
+      cell.textContent = entry;
+      row.append(cell);
+    }
+    return row;
+  });
+  byId(id).replaceChildren(...rows);
+  byId(`${id}-sse`).textContent = projections.sse;
+  byId(`${id}-sne`).textContent = projections.sne;
+  return { matrix, ...projections };
+}
+
+function renderTensors(transport, [a, b]) {
+  byId("tensor-panel").hidden = !transport;
+  if (!transport) return null;
+  const unit = (v) => {
+    const length = Math.hypot(...v);
+    return v.map((value) => value / length);
+  };
+  const x = unit(a);
+  const projection = b.reduce((sum, value, i) => sum + value * x[i], 0);
+  const y = unit(b.map((value, i) => value - projection * x[i]));
+  const axis = (v) => `(${v.map((value) => rounded(value, 4)).join(", ")})`;
+  byId("tensor-frame").textContent = `x 沿自旋保持本原胞的 a 轴，y 在层内垂直 x 并指向 b 一侧。以输入 POSCAR 的笛卡尔坐标表示，x = ${axis(x)}，y = ${axis(y)}。`;
+  return {
+    ...transport,
+    frame: { x, y },
+    forms: {
+      general: renderTensorModel("tensor-general", transport.general.basis),
+      symmetric: renderTensorModel("tensor-symmetric", transport.basis),
+    },
+  };
+}
+
 function display(analysis, match, structure, options) {
   const { category, allZero, operations, isClosed, compensated, groupType, netMoment,
     primitiveIndex, primitiveAtoms, field, transport } = analysis;
@@ -151,8 +196,9 @@ function display(analysis, match, structure, options) {
   byId("result-field").textContent = field && isClosed ? `面外电场  ${fieldText[field.class]}` : "";
   const transportText = (tensor) => `SSE ${tensor.sse ? "允许" : "禁戒"} · SNE ${tensor.sne ? "允许" : "禁戒"}`;
   byId("result-transport").textContent = transport
-    ? `对称输运张量 · ${transportText(transport)}\n一般协变张量 · ${transportText(transport.general)}`
+    ? `一般协变张量 · ${transportText(transport.general)}\n对称输运张量 · ${transportText(transport)}`
     : "";
+  const transportResult = renderTensors(transport, analysis.lattice);
   const flips = [...new Set(operations.filter(({ chi }) => chi < 0).map(({ W }) => operationName(W)))];
   const notes = [
     `自旋翻转操作的空间部分  ${flips.join("、") || "无"}`,
@@ -179,7 +225,7 @@ function display(analysis, match, structure, options) {
   byId("analysis-result").hidden = false;
   result = {
     schema: 1, structure: structure.title, inputAtoms: structure.species.length, tolerances: options,
-    ...analysis, category: isClosed ? category : null, groupType: isClosed ? groupType : null,
+    ...analysis, transport: transportResult, category: isClosed ? category : null, groupType: isClosed ? groupType : null,
     matching: match ? {
       status: match.status,
       group: group ? { row: group.No, tableId: group.project_group_id, symbol: groupName(group.display_name),
